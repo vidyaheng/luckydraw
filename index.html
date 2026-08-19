@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ลงทะเบียนร่วมกิจกรรม</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>ลงทะเบียนรับรางวัล</h1>
+    <p class="subtitle">กรอกข้อมูลเพื่อลุ้นรับของรางวัลพิเศษ</p>
+
+    <form id="regForm">
+      <div class="form-group">
+        <label for="nickname">ชื่อเล่น</label>
+        <input type="text" id="nickname" placeholder="เช่น ต้น, นก" required autocomplete="off">
+      </div>
+      
+      <div class="form-group">
+        <label for="phone">เบอร์โทรศัพท์ (10 หลัก)</label>
+        <input type="tel" id="phone" placeholder="0812345678" pattern="[0-9]{10}" maxlength="10" required autocomplete="off">
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn">ลงทะเบียน</button>
+    </form>
+
+    <div id="statusMessage" style="margin-top: 16px; font-weight: 500;"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
