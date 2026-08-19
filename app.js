@@ -1,5 +1,5 @@
 // ใส่ URL ที่ได้จากการ Deploy Google Apps Script ที่นี่
-const API_URL = "https://script.google.com/macros/s/AKfycbyaaJMpyXDpJfS5nFx0a-Ej7xt8yAHuQgIxkUyHRkp2NwwNtSnfOdvxB2T3xGkDd4Fm3Q/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbyO9OIiyE2RWNboQ2sy-pAu2ischdB3uOVKTj5St934BveSYbHzvoFagI9fSNxQ5_FHMw/exec";
 
 // ==================== หน้าลงทะเบียน (index.html) ====================
 const regForm = document.getElementById('regForm');
@@ -64,8 +64,12 @@ if (drawBtn) {
       const data = await response.json();
       candidates = data.candidates || [];
       candidateCount.innerText = candidates.length;
+      
       if (candidates.length === 0) {
         displayName.innerText = "ไม่มีรายชื่อ";
+        displayPhone.innerText = "---";
+      } else {
+        displayName.innerText = "Ready!"; // เพิ่มบรรทัดนี้
         displayPhone.innerText = "---";
       }
     } catch (err) {
