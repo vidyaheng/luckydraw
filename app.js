@@ -147,3 +147,33 @@ if (drawBtn) {
     }, intervalTime);
   });
 }
+
+// ... (โค้ดเดิมที่มีอยู่แล้วใน app.js) ...
+
+
+// --- โค้ดสำหรับปุ่ม Reset (วางไว้ล่างสุด) ---
+const resetBtn = document.getElementById('resetBtn');
+if (resetBtn) {
+  resetBtn.addEventListener('click', async () => {
+    if (confirm("คุณแน่ใจหรือไม่ว่าต้องการรีเซ็ตสถานะผู้ได้รับรางวัลทั้งหมดกลับมาสุ่มใหม่?")) {
+      resetBtn.disabled = true;
+      resetBtn.innerText = "กำลังรีเซ็ต...";
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'reset' })
+        });
+        const res = await response.json();
+        if (res.status === 'success') {
+          alert("รีเซ็ตสถานะทุกคนเรียบร้อยแล้ว!");
+          loadCandidates(); // ดึงรายชื่อใหม่ทันที
+        }
+      } catch (err) {
+        alert("ไม่สามารถรีเซ็ตได้");
+      } finally {
+        resetBtn.disabled = false;
+        resetBtn.innerText = "⚠️ รีเซ็ตการสุ่ม";
+      }
+    }
+  });
+}
