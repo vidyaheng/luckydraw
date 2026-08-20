@@ -1,158 +1,164 @@
-// ใส่ URL ที่ได้จากการ Deploy Google Apps Script ที่นี่
-const API_URL = "https://script.google.com/macros/s/AKfycbyO9OIiyE2RWNboQ2sy-pAu2ischdB3uOVKTj5St934BveSYbHzvoFagI9fSNxQ5_FHMw/exec";
+// ==========================================
+// 1. ตั้งค่า URL และระบบเสียง Web Audio API (วางบนสุด)
+// ==========================================
+const API_URL = "นำ_WEB_APP_URL_จาก_GOOGLE_APPS_SCRIPT_มาวางตรงนี้";
 
-// ==================== หน้าลงทะเบียน (index.html) ====================
-const regForm = document.getElementById('regForm');
-if (regForm) {
-  regForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+// เสียงตึ๊กๆ ตอนชื่อกำลังวิ่งสุ่ม
+function playTickSound() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.05);
+  
+  gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+  
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.05);
+}
+
+// เสียง Fanfare ตอนจับได้ผู้โชคดี
+function playWinSound() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const notes = [523.25, 659.25, 783.99, 1046.50]; // โน้ต C5, E5, G5, C6
+  notes.forEach((freq, index) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
     
-    const nickname = document.getElementById('nickname').value.trim();
-    const phone = document.getElementById('phone').value.trim();
-    const submitBtn = document.getElementById('submitBtn');
-    const statusMsg = document.getElementById('statusMessage');
-
-    if (phone.length !== 10) {
-      alert("กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก");
-      return;
-    }
-
-    submitBtn.disabled = true;
-    submitBtn.innerText = "กำลังบันทึก...";
-    statusMsg.innerText = "";
-
-    try {
-      const response = await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'register', nickname, phone })
-      });
-      const res = await response.json();
-
-      if (res.status === 'success') {
-        statusMsg.style.color = '#4ade80';
-        statusMsg.innerText = "🎉 ลงทะเบียนสำเร็จ! ขอให้โชคดีครับ";
-        regForm.reset();
-      } else {
-        statusMsg.style.color = '#f87171';
-        statusMsg.innerText = res.message || "เกิดข้อผิดพลาด";
-      }
-    } catch (err) {
-      statusMsg.style.color = '#f87171';
-      statusMsg.innerText = "ไม่สามารถเชื่อมต่อระบบได้";
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.innerText = "ลงทะเบียน";
-    }
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + index * 0.1);
+    
+    gain.gain.setValueAtTime(0.2, audioCtx.currentTime + index * 0.1);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + index * 0.1 + 0.4);
+    
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    
+    osc.start(audioCtx.currentTime + index * 0.1);
+    osc.stop(audioCtx.currentTime + index * 0.1 + 0.4);
   });
 }
 
-// ==================== หน้าจับรางวัล (admin.html) ====================
+// ==========================================
+// 2. ประกาศตัวแปรและดึง Element จาก HTML
+// ==========================================
+let candidates = [];
+const displayName = document.getElementById('displayName');
+const displayPhone = document.getElementById('displayPhone');
+const candidateCount = document.getElementById('candidateCount');
+const fetchBtn = document.getElementById('fetchBtn');
 const drawBtn = document.getElementById('drawBtn');
-if (drawBtn) {
-  let candidates = [];
-  const displayName = document.getElementById('displayName');
-  const displayPhone = document.getElementById('displayPhone');
-  const candidateCount = document.getElementById('candidateCount');
-  const fetchBtn = document.getElementById('fetchBtn');
+const resetBtn = document.getElementById('resetBtn');
 
-  // ฟังก์ชันดึงข้อมูลรายชื่อที่ยังไม่ได้รางวัล
-  async function loadCandidates() {
-    fetchBtn.disabled = true;
-    fetchBtn.innerText = "กำลังโหลด...";
-    try {
-      const response = await fetch(API_URL);
-      const data = await response.json();
-      candidates = data.candidates || [];
-      candidateCount.innerText = candidates.length;
-      
-      if (candidates.length === 0) {
-        displayName.innerText = "ไม่มีรายชื่อ";
-        displayPhone.innerText = "---";
-      } else {
-        displayName.innerText = "Ready!"; // เพิ่มบรรทัดนี้
-        displayPhone.innerText = "---";
-      }
-    } catch (err) {
-      alert("ดึงข้อมูลไม่สำเร็จ");
-    } finally {
-      fetchBtn.disabled = false;
-      fetchBtn.innerText = "🔄 อัปเดตรายชื่อ";
-    }
-  }
-
-  fetchBtn.addEventListener('click', loadCandidates);
-  loadCandidates(); // โหลดครั้งแรกทันทีที่เปิดหน้า
-
-  // ฟังก์ชันซ่อนเบอร์โทรบางหลัก
-  function formatPhone(phone) {
-    if (!phone || phone.length < 10) return phone;
-    return phone.substring(0, 3) + "-XXX-" + phone.substring(6);
-  }
-
-  // Animation สุ่มรางวัล
-  drawBtn.addEventListener('click', () => {
+// ==========================================
+// 3. ฟังก์ชันดึงรายชื่อผู้มีสิทธิ์ลุ้นรางวัล (GET)
+// ==========================================
+async function loadCandidates() {
+  if (!fetchBtn) return;
+  fetchBtn.disabled = true;
+  fetchBtn.innerText = "กำลังโหลด...";
+  try {
+    const response = await fetch(API_URL);
+    const data = await response.json();
+    candidates = data.candidates || [];
+    
+    if (candidateCount) candidateCount.innerText = candidates.length;
+    
     if (candidates.length === 0) {
-      alert("ไม่มีรายชื่อเหลือให้สุ่มแล้ว!");
-      return;
+      if (displayName) displayName.innerText = "ไม่มีรายชื่อ";
+      if (displayPhone) displayPhone.innerText = "---";
+    } else {
+      if (displayName) displayName.innerText = "Ready!";
+      if (displayPhone) displayPhone.innerText = "---";
     }
+  } catch (err) {
+    alert("ดึงข้อมูลไม่สำเร็จ");
+  } finally {
+    fetchBtn.disabled = false;
+    fetchBtn.innerText = "🔄 อัปเดตรายชื่อ";
+  }
+}
 
-    drawBtn.disabled = true;
-    fetchBtn.disabled = true;
+// ==========================================
+// 4. ฟังก์ชันสุ่มรางวัลพร้อมเสียง Effect
+// ==========================================
+async function startDraw() {
+  if (candidates.length === 0) {
+    alert("ไม่มีรายชื่อผู้มีสิทธิ์ลุ้นรางวัล");
+    return;
+  }
 
-    let counter = 0;
-    const totalSpeed = 3000; // ระยะเวลาสุ่ม 3 วินาที
-    const intervalTime = 50;
+  drawBtn.disabled = true;
+  if (fetchBtn) fetchBtn.disabled = true;
+  if (resetBtn) resetBtn.disabled = true;
 
-    const interval = setInterval(() => {
-      const randomIdx = Math.floor(Math.random() * candidates.length);
-      displayName.innerText = candidates[randomIdx].nickname;
-      displayPhone.innerText = formatPhone(candidates[randomIdx].phone);
-      counter += intervalTime;
+  let counter = 0;
+  const totalFrames = 30; // จำนวนรอบที่ชื่อวิ่งสุ่มก่อนหยุด
 
-      if (counter >= totalSpeed) {
-        clearInterval(interval);
-        
-        // เลือกผู้ชนะจริง
-        const winnerIndex = Math.floor(Math.random() * candidates.length);
-        const winner = candidates[winnerIndex];
+  const interval = setInterval(async () => {
+    const randomIndex = Math.floor(Math.random() * candidates.length);
+    const currentCandidate = candidates[randomIndex];
 
-        displayName.innerText = winner.nickname;
-        displayPhone.innerText = formatPhone(winner.phone);
+    displayName.innerText = currentCandidate.nickname;
+    if (displayPhone) displayPhone.innerText = currentCandidate.phone;
 
-        // จุดพลุฉลอง Confetti
-        confetti({
-          particleCount: 120,
-          spread: 80,
-          origin: { y: 0.6 }
-        });
+    // 🔊 เล่นเสียงตึ๊กๆ ตอนชื่อเปลี่ยน
+    playTickSound();
 
-        // ตัดรายชื่อออกจากฝั่ง Client
-        candidates.splice(winnerIndex, 1);
-        candidateCount.innerText = candidates.length;
+    counter++;
+    if (counter >= totalFrames) {
+      clearInterval(interval);
 
-        // บันทึกลง Google Sheet
-        fetch(API_URL, {
+      // 🔊 เล่นเสียงฉลองเมื่อได้ผู้ชนะ
+      playWinSound();
+
+      const winner = currentCandidate;
+      
+      // ส่งข้อมูลผู้ชนะไปบันทึกที่ Google Sheet (markWon)
+      try {
+        await fetch(API_URL, {
           method: 'POST',
           body: JSON.stringify({
             action: 'markWon',
             nickname: winner.nickname,
-            phone: winner.phone,
-            prizeName: 'Lucky Prize'
+            phone: winner.phone
           })
         });
-
+      } catch (err) {
+        console.error("ไม่สามารถอัปเดตสถานะผู้ชนะได้", err);
+      } finally {
         drawBtn.disabled = false;
-        fetchBtn.disabled = false;
+        if (fetchBtn) fetchBtn.disabled = false;
+        if (resetBtn) resetBtn.disabled = false;
+        
+        // ตัดผู้ชนะออกจากรายการชั่วคราว
+        candidates = candidates.filter(c => c.phone !== winner.phone);
+        if (candidateCount) candidateCount.innerText = candidates.length;
       }
-    }, intervalTime);
-  });
+    }
+  }, 100);
 }
 
-// ... (โค้ดเดิมที่มีอยู่แล้วใน app.js) ...
+// ==========================================
+// 5. ปุ่มกด Event Listeners ต่างๆ (วางท้ายสุด)
+// ==========================================
+if (fetchBtn) {
+  fetchBtn.addEventListener('click', loadCandidates);
+}
 
+if (drawBtn) {
+  drawBtn.addEventListener('click', startDraw);
+}
 
-// --- โค้ดสำหรับปุ่ม Reset (วางไว้ล่างสุด) ---
-const resetBtn = document.getElementById('resetBtn');
+// โค้ดสำหรับปุ่ม Reset
 if (resetBtn) {
   resetBtn.addEventListener('click', async () => {
     if (confirm("คุณแน่ใจหรือไม่ว่าต้องการรีเซ็ตสถานะผู้ได้รับรางวัลทั้งหมดกลับมาสุ่มใหม่?")) {
@@ -167,9 +173,11 @@ if (resetBtn) {
         if (res.status === 'success') {
           alert("รีเซ็ตสถานะทุกคนเรียบร้อยแล้ว!");
           loadCandidates(); // ดึงรายชื่อใหม่ทันที
+        } else {
+          alert("เกิดข้อผิดพลาด: " + res.message);
         }
       } catch (err) {
-        alert("ไม่สามารถรีเซ็ตได้");
+        alert("ไม่สามารถเชื่อมต่อกับระบบรีเซ็ตได้");
       } finally {
         resetBtn.disabled = false;
         resetBtn.innerText = "⚠️ รีเซ็ตการสุ่ม";
@@ -177,3 +185,6 @@ if (resetBtn) {
     }
   });
 }
+
+// ดึงข้อมูลรายชื่อทันทีเมื่อเปิดหน้า admin
+loadCandidates();
