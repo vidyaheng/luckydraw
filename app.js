@@ -209,3 +209,68 @@ if (resetBtn) {
 
 // ดึงข้อมูลรายชื่อทันทีเมื่อเปิดหน้า admin
 loadCandidates();
+
+// ==========================================
+// ระบบลงทะเบียนจาก index.html
+// ==========================================
+
+const regForm = document.getElementById("regForm");
+const submitBtn = document.getElementById("submitBtn");
+const statusMessage = document.getElementById("statusMessage");
+
+if (regForm) {
+  regForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const nickname = document.getElementById("nickname").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+
+    // ตรวจเบอร์มือถือ 10 หลัก
+    if (!/^0\d{9}$/.test(phone)) {
+      statusMessage.innerText = "❌ กรุณากรอกเบอร์โทรศัพท์ 10 หลัก";
+      statusMessage.style.color = "#f87171";
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.innerText = "กำลังลงทะเบียน...";
+
+    statusMessage.innerText = "กำลังบันทึกข้อมูล...";
+    statusMessage.style.color = "#cbd5e1";
+
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "register",
+          nickname: nickname,
+          phone: phone
+        })
+      });
+
+      const result = await response.json();
+
+      if (result.status === "success") {
+        statusMessage.innerText = "🎉 " + result.message;
+        statusMessage.style.color = "#4ade80";
+
+        // ล้างฟอร์มหลังลงทะเบียนสำเร็จ
+        regForm.reset();
+
+      } else {
+        statusMessage.innerText = "❌ " + result.message;
+        statusMessage.style.color = "#f87171";
+      }
+
+    } catch (err) {
+      console.error(err);
+
+      statusMessage.innerText = "❌ ไม่สามารถเชื่อมต่อระบบได้";
+      statusMessage.style.color = "#f87171";
+
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerText = "ลงทะเบียน";
+    }
+  });
+}
