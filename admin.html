@@ -3,32 +3,64 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
   <title>Lucky Draw System - Admin</title>
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <!-- Confetti Library -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 </head>
-<body>
-  <div class="container admin-container">
-    <h1>🎉 จับฉลากผู้โชคดี</h1>
-    <p class="subtitle">ระบบสุ่มรางวัลงานสัมมนา</p>
+<body class="admin-page">
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <div class="noise-overlay"></div>
 
-    <div class="slot-box">
-      <div id="displayName" class="winner-name">Ready!</div>
-      <div id="displayPhone" class="winner-phone">---</div>
-    </div>
+  <main class="page-shell admin-shell">
+    <section class="container admin-container">
+      <header class="admin-header">
+        <div>
+          <div class="eyebrow"><span class="live-dot"></span> LIVE DRAW</div>
+          <h1>จับฉลากผู้โชคดี</h1>
+          <p class="subtitle">ระบบสุ่มรางวัลงานสัมมนา</p>
+        </div>
+        <div class="candidate-pill" title="จำนวนผู้มีสิทธิ์ที่ยังเหลืออยู่">
+          <span class="candidate-pill-icon">👥</span>
+          <span><strong id="candidateCount">0</strong> ผู้มีสิทธิ์</span>
+        </div>
+      </header>
 
-    <div style="display: flex; gap: 12px;">
-      <button id="fetchBtn" class="btn" style="background: #3b82f6;">🔄 อัปเดตรายชื่อ</button>
-      <button id="drawBtn" class="btn" style="background: #10b981;">🎲 สุ่มรางวัล</button>
-      <button id="resetBtn" class="btn" style="background: #ef4444;">⚠️ รีเซ็ตการสุ่ม</button>
-    </div>
+      <div class="slot-box" aria-live="polite">
+        <div class="slot-lights slot-lights-top" aria-hidden="true"></div>
+        <div class="slot-label">ผู้โชคดีคือ</div>
+        <div id="displayName" class="winner-name">Ready!</div>
+        <div id="displayPhone" class="winner-phone">---</div>
+        <div class="slot-lights slot-lights-bottom" aria-hidden="true"></div>
+      </div>
 
-    <div class="stats">
-      มีผู้สิทธิ์ลุ้นรางวัลทั้งหมด: <span id="candidateCount" style="color: #fff; font-weight: bold;">0</span> คน
-    </div>
-  </div>
+      <div class="draw-hint">กด “สุ่มรางวัล” เพื่อเริ่มจับฉลาก 🎲</div>
+
+      <div class="admin-actions">
+        <button id="fetchBtn" class="btn btn-secondary">
+          <span class="btn-icon">↻</span>
+          <span>อัปเดตรายชื่อ</span>
+        </button>
+        <button id="drawBtn" class="btn btn-draw">
+          <span class="btn-icon">🎲</span>
+          <span>สุ่มรางวัล</span>
+        </button>
+        <button id="resetBtn" class="btn btn-danger">
+          <span class="btn-icon">↺</span>
+          <span>รีเซ็ตการสุ่ม</span>
+        </button>
+      </div>
+
+      <div class="stats">
+        <span class="stats-icon">✨</span>
+        รายชื่อผู้ที่ถูกรางวัลแล้วจะถูกนำออกจากรอบถัดไปอัตโนมัติ
+      </div>
+    </section>
+  </main>
 
   <script src="app.js"></script>
 </body>

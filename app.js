@@ -57,6 +57,7 @@ const candidateCount = document.getElementById('candidateCount');
 const fetchBtn = document.getElementById('fetchBtn');
 const drawBtn = document.getElementById('drawBtn');
 const resetBtn = document.getElementById('resetBtn');
+const slotBox = document.querySelector('.slot-box');
 
 // ==========================================
 // 3. ฟังก์ชันดึงรายชื่อผู้มีสิทธิ์ลุ้นรางวัล (GET)
@@ -97,6 +98,10 @@ async function startDraw() {
   }
 
   drawBtn.disabled = true;
+  if (slotBox) {
+    slotBox.classList.remove('has-winner');
+    slotBox.classList.add('is-drawing');
+  }
   if (fetchBtn) fetchBtn.disabled = true;
   if (resetBtn) resetBtn.disabled = true;
 
@@ -117,8 +122,24 @@ async function startDraw() {
     if (counter >= totalFrames) {
       clearInterval(interval);
 
+      if (slotBox) {
+        slotBox.classList.remove('is-drawing');
+        slotBox.classList.add('has-winner');
+      }
+
       // 🔊 เล่นเสียงฉลองเมื่อได้ผู้ชนะ
       playWinSound();
+
+      // 🎉 โปรย confetti ตอนประกาศผู้ชนะ (ใช้ library ที่หน้า admin โหลดไว้)
+      if (typeof confetti === 'function') {
+        const end = Date.now() + 900;
+        const colors = ['#facc15', '#a855f7', '#22d3ee', '#ffffff'];
+        (function frame() {
+          confetti({ particleCount: 5, angle: 60, spread: 62, origin: { x: 0 }, colors });
+          confetti({ particleCount: 5, angle: 120, spread: 62, origin: { x: 1 }, colors });
+          if (Date.now() < end) requestAnimationFrame(frame);
+        })();
+      }
 
       const winner = currentCandidate;
       

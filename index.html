@@ -3,31 +3,59 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
   <title>ลงทะเบียนร่วมกิจกรรม</title>
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <div class="container">
-    <h1>ลงทะเบียนรับรางวัล</h1>
-    <p class="subtitle">กรอกข้อมูลเพื่อลุ้นรับของรางวัลพิเศษ</p>
+<body class="registration-page">
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <div class="noise-overlay"></div>
 
-    <form id="regForm">
-      <div class="form-group">
-        <label for="nickname">ชื่อเล่น</label>
-        <input type="text" id="nickname" placeholder="เช่น ต้น, นก" required autocomplete="off">
+  <main class="page-shell">
+    <section class="container registration-card">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> LUCKY DRAW</div>
+
+      <div class="hero-icon" aria-hidden="true">🎁</div>
+      <h1>ลงทะเบียนรับรางวัล</h1>
+      <p class="subtitle">กรอกข้อมูลสั้น ๆ แล้วเตรียมลุ้นของรางวัลพิเศษได้เลย</p>
+
+      <div class="mini-benefits" aria-label="ข้อมูลกิจกรรม">
+        <span>⚡ ใช้เวลาไม่ถึง 1 นาที</span>
+        <span>🎉 ลุ้นรางวัลภายในงาน</span>
       </div>
-      
-      <div class="form-group">
-        <label for="phone">เบอร์โทรศัพท์ (10 หลัก)</label>
-        <input type="tel" id="phone" placeholder="0812345678" pattern="[0-9]{10}" maxlength="10" required autocomplete="off">
-      </div>
 
-      <button type="submit" id="submitBtn" class="btn">ลงทะเบียน</button>
-    </form>
+      <form id="regForm" class="registration-form">
+        <div class="form-group">
+          <label for="nickname">ชื่อเล่น</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">👋</span>
+            <input type="text" id="nickname" placeholder="เช่น ต้น, นก" required autocomplete="off">
+          </div>
+        </div>
 
-    <div id="statusMessage" style="margin-top: 16px; font-weight: 500;"></div>
-  </div>
+        <div class="form-group">
+          <label for="phone">เบอร์โทรศัพท์ <span class="label-hint">10 หลัก</span></label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">📱</span>
+            <input type="tel" id="phone" placeholder="0812345678" pattern="[0-9]{10}" maxlength="10" inputmode="numeric" required autocomplete="off">
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn btn-primary">
+          <span>ลงทะเบียนลุ้นรางวัล</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </button>
+      </form>
+
+      <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
+
+      <p class="privacy-note">🔒 ข้อมูลของคุณใช้สำหรับกิจกรรมจับรางวัลนี้เท่านั้น</p>
+    </section>
+  </main>
 
   <script src="app.js"></script>
 </body>
