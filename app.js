@@ -1,7 +1,7 @@
 // ==========================================
 // 1. ตั้งค่า URL และระบบเสียง Web Audio API (วางบนสุด)
 // ==========================================
-const API_URL = "นำ_WEB_APP_URL_จาก_GOOGLE_APPS_SCRIPT_มาวางตรงนี้";
+const API_URL = "https://script.google.com/macros/s/AKfycbyO9OIiyE2RWNboQ2sy-pAu2ischdB3uOVKTj5St934BveSYbHzvoFagI9fSNxQ5_FHMw/exec";
 
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
