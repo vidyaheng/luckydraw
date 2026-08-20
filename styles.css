@@ -1,4 +1,6 @@
 :root {
+  color-scheme: dark;
+
   --bg: #070b16;
   --bg-soft: #0d1324;
   --surface: rgba(15, 23, 42, 0.72);
@@ -14,6 +16,23 @@
   --yellow: #facc15;
   --red: #fb7185;
   --shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
+input {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+
+input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text);
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-soft) inset;
 }
 
 * {
