@@ -275,9 +275,9 @@ input {
   width: 100%;
   padding: 14px 16px 14px 46px;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  background: rgba(3, 7, 18, 0.46);
-  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.85);
+  color: var(--text);
   font-size: 1rem;
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.2s ease;
@@ -292,9 +292,9 @@ input:hover {
 }
 
 input:focus {
-  border-color: rgba(124, 92, 255, 0.9);
-  background: rgba(7, 11, 25, 0.72);
-  box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.13), 0 12px 30px rgba(0,0,0,0.16);
+  border-color: var(--primary);
+  background: rgba(20, 29, 52, 0.95);
+  box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.18), 0 12px 30px rgba(0,0,0,0.16);
   transform: translateY(-1px);
 }
 
